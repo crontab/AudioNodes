@@ -49,6 +49,19 @@ public final class Mono: System, @unchecked Sendable {
 #endif
 	}
 
+	/// Mutes the microphone using VoiceProcessingIO's own mute: the input keeps running and delivers silence.
+	public var isInputMuted: Bool {
+		get {
+			var flag: UInt32 = 0, flagSize = SizeOf(flag)
+			NotError(AudioUnitGetProperty(unit, kAUVoiceIOProperty_MuteOutput, kAudioUnitScope_Global, 0, &flag, &flagSize), 51073)
+			return flag != 0
+		}
+		set {
+			var flag: UInt32 = newValue ? 1 : 0
+			NotError(AudioUnitSetProperty(unit, kAUVoiceIOProperty_MuteOutput, kAudioUnitScope_Global, 0, &flag, SizeOf(flag)), 51074)
+		}
+	}
+
 	fileprivate override class func subtype() -> UInt32 { kAudioUnitSubType_VoiceProcessingIO }
 }
 
